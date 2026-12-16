@@ -19,6 +19,7 @@
 - Comments
 - Listen to article content
 - Bookmark article
+- Delete account
 
 ### Get started
 
@@ -49,3 +50,8 @@ storageBucket=""
 messagingSenderId=""
 appId=""
 ```
+
+### Note
+
+- User collection: all logic checks for `username` 1st and fallbacks to `userId`
+- Article collection: all logic checks for `slug` 1st and fallbacks to `articleId`
