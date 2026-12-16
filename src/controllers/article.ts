@@ -220,54 +220,34 @@ const unLikeArticle = async (articleId, userId, res) => {
 	}
 };
 
-// critiria: get trending articles (last n days and has highest likes and comments) [must have likes and comments]
+// criteria: articles that have at least one like, preferring recent ones (last 7 days, widening to 14/21/28 days
+// until we have enough), then falling back to all-time. Ranked by likes + comments, newest first on ties.
 export const getTrendingArticles = async (req, res) => {
 	const max = 6;
 	const startDate = (days: number) => new Date(new Date().getTime() - days * 24 * 60 * 60 * 1000);
+	const hasLikes = { "likes.0": { $exists: true } }; // todo: also require comments once comments functionality is ready
 
 	try {
-		const trendingArticles: object[] = [];
+		let articles: any[] = [];
 
-		// $gte: greater than or equal
-		let articles = await Article.find({ createdAt: { $gte: startDate(7) } }); // this means get all articles created from last no. of ${days} till now
-		if (!articles.length) articles = await Article.find({ createdAt: { $gte: startDate(14) } });
-		if (!articles.length) articles = await Article.find({ createdAt: { $gte: startDate(21) } });
-		if (!articles.length) articles = await Article.find({ createdAt: { $gte: startDate(28) } });
-		if (!articles.length) articles = await Article.find({});
-		if (!articles.length) return res.status(404).json({ error: true, message: "No trending articles found!" });
-
-		// todo: find out how to query articles from mongo that have likes and comments only and delete this line (e.g. likes.length && comments.length)
-		// filter out articles that have likes and comments only
-		// articles = articles.filter(article => article.likes.length && article.comments.length); // use it later when comments functionality is ready
-		articles = articles.filter(article => article.likes.length);
+		// widen the time window until we have enough liked articles (the likes filter is part of the query,
+		// so a recent article without likes can't stop us from reaching older liked ones)
+		for (const days of [7, 14, 21, 28]) {
+			articles = await Article.find({ createdAt: { $gte: startDate(days) }, ...hasLikes });
+			if (articles.length >= max) break;
+		}
+		if (articles.length < max) articles = await Article.find(hasLikes); // not enough recent ones: use all time
 
 		if (!articles.length) return res.status(404).json({ error: true, message: "No trending articles found!" });
 
-		// highest likes
-		const highestLikes = articles.sort((a, b) => b.likes.length - a.likes.length).slice(0, max);
+		const score = (article: any) => article.likes.length + article.comments.length;
+		const top = articles.sort((a, b) => score(b) - score(a) || +b.createdAt - +a.createdAt).slice(0, max);
 
-		// highest comments
-		const highestComments = articles.sort((a, b) => b.comments.length - a.comments.length).slice(0, max);
-
-		// unify the highest likes and highest comments in one array
-		const mergedCounts: any[] = [];
-		highestLikes.forEach(item => mergedCounts.push({ count: item.likes.length, _id: item._id }));
-		highestComments.forEach(item => mergedCounts.push({ count: item.comments.length, _id: item._id }));
-		const filteredCounts = mergedCounts.sort((a, b) => b.count - a.count).slice(0, max);
-
-		const finalTrendingArticles = articles.filter(item => {
-			if (filteredCounts.find(count => count._id.toString() == item._id.toString())) return item;
-		});
-
-		// get article owners
-		const usersIds = finalTrendingArticles.map(article => article.ownedBy);
-		const users = await User.find({ _id: { $in: usersIds } });
-
-		//  bind users to articles
-		finalTrendingArticles.forEach(article => {
-			users.find(user => {
-				if (article.ownedBy.toString() == user._id.toString()) trendingArticles.push({ article, user });
-			});
+		// get article owners and bind them to articles (keeps the ranking order)
+		const users = await User.find({ _id: { $in: top.map(article => article.ownedBy) } });
+		const trendingArticles = top.flatMap(article => {
+			const user = users.find(user => user._id.toString() == article.ownedBy.toString());
+			return user ? [{ article, user }] : [];
 		});
 
 		res.status(200).json({ success: true, data: trendingArticles });
