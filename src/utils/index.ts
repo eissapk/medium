@@ -4,6 +4,10 @@ import fs from "fs";
 import path from "path";
 const { JWT_SECRET, JWT_EXPIRATION } = process.env;
 
+// tsc doesn't copy non-ts files into build/, so anchor these to <root>/src to resolve the same in dev (ts-node) and prod (build/)
+export const ASSETS_DIR = path.resolve(__dirname, "../../src/assets");
+export const UPLOADS_DIR = path.resolve(__dirname, "../../src/uploads");
+
 export const validator = {
 	isEmail: (str: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/g.test(str),
 	isStrongPassword: (str: string): boolean => /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{6,}$/.test(str), // for production
@@ -24,7 +28,7 @@ export const expiresIn = (period: number) => {
 
 export const multerConfig = {
 	storage: {
-		destination: (req, file, cb) => cb(null, path.resolve(__dirname, "../uploads")),
+		destination: (req, file, cb) => cb(null, UPLOADS_DIR),
 		filename: (req, file, cb) => {
 			const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
 			cb(null, uniqueSuffix + "-" + file.originalname);
@@ -67,8 +71,8 @@ export const uploadBinaryFile = (files: any[], id: string, isFirebase = true): P
 			const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
 
 			if (!isFirebase) {
-				if (!fs.existsSync(path.resolve(__dirname, "../uploads/" + id))) fs.mkdirSync(path.resolve(__dirname, "../uploads/" + id));
-				fs.writeFileSync(path.resolve(__dirname, `../uploads/${id}/${uniqueSuffix + "-" + file.originalname}`), data, "base64");
+				if (!fs.existsSync(path.join(UPLOADS_DIR, id))) fs.mkdirSync(path.join(UPLOADS_DIR, id), { recursive: true });
+				fs.writeFileSync(path.join(UPLOADS_DIR, id, uniqueSuffix + "-" + file.originalname), data, "base64");
 				// the valid response regarding image tool plugin of @editorjs is { success: 1, file: { url: "" } }
 				return resolve({ success: 1, message: `Uploaded ${file.originalname}`, file: { url: `/api/uploads/${id}/${uniqueSuffix + "-" + file.originalname}` }, status: 200 });
 			}

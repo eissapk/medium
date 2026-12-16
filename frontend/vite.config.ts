@@ -7,7 +7,7 @@ export default ({ mode }) => {
 			proxy: {
 				"/api": {
 					// target: "http://localhost:3000",
-					target: mode == "development" ? "http://localhost:3000" : "https://meedium.onrender.com",
+					target: mode == "development" ? "http://localhost:3000" : "https://medium.eissa.top",
 					changeOrigin: true,
 				},
 			},

@@ -7,7 +7,7 @@ import morgan from "morgan";
 import multer from "multer";
 import { connectDB } from "./utils/mongo";
 import { firebase } from "./utils/firebase";
-import { logger } from "./utils";
+import { logger, ASSETS_DIR, UPLOADS_DIR } from "./utils";
 const { NODE_ENV, PORT, EXPRESS_LIMIT, DOMAIN } = process.env;
 const isDev = NODE_ENV == "dev";
 const app = express();
@@ -39,8 +39,8 @@ app.use("/api/search", searchRoute);
 app.use("/api/upload", uploadRoute);
 
 // static files (must be before the frontend catch-all)
-app.use("/api/assets/images", express.static(path.resolve(__dirname, "./assets/images")));
-app.use("/api/uploads", express.static(path.resolve(__dirname, "./uploads")));
+app.use("/api/assets/images", express.static(path.join(ASSETS_DIR, "images")));
+app.use("/api/uploads", express.static(UPLOADS_DIR));
 
 // had to serve frontend from here due to cookies issue with different domains -- if you want to reveert delete this line and client folder
 app.get("*", (req, res) => res.sendFile(path.resolve(__dirname, "../client/index.html"))); // for production -- comment if you use frontend seperatly
