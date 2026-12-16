@@ -1,0 +1,197 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* sohne */
+@font-face {
+	font-family: "sohne";
+	src: url(./assets/fonts/sohne-400-normal.woff) format("woff");
+	font-weight: 400;
+	font-style: normal;
+}
+@font-face {
+	font-family: "sohne";
+	src: url(./assets/fonts/sohne-500-normal.woff) format("woff");
+	font-weight: 500;
+	font-style: normal;
+}
+@font-face {
+	font-family: "sohne";
+	src: url(./assets/fonts/sohne-700-normal.woff) format("woff");
+	font-weight: 700;
+	font-style: normal;
+}
+/* gt-super */
+@font-face {
+	font-family: "gt-super";
+	src: url(./assets/fonts/gt-super-400-normal.woff) format("woff");
+	font-weight: 400;
+	font-style: normal;
+}
+/* source-code-pro */
+@font-face {
+	font-family: "source-code-pro";
+	src: url(./assets/fonts/source-code-pro-400-normal.woff) format("woff");
+	font-weight: 400;
+	font-style: normal;
+}
+/* source-serif-pro */
+@font-face {
+	font-family: "source-code-pro";
+	src: url(./assets/fonts/source-serif-pro-400-normal.woff) format("woff");
+	font-weight: 400;
+	font-style: normal;
+}
+@font-face {
+	font-family: "source-code-pro";
+	src: url(./assets/fonts/source-serif-pro-700-normal.woff) format("woff");
+	font-weight: 700;
+	font-style: normal;
+}
+
+:root {
+}
+
+#root,
+body {
+	@apply bg-white font-main text-main min-h-[100vh];
+}
+
+.homeAnimation g[delay] {
+	animation-timing-function: cubic-bezier(0.075, 0.82, 0.165, 1);
+	animation-name: fade-in;
+	animation-duration: 1s;
+	animation-fill-mode: backwards;
+	/* animation-direction: alternate; */
+	animation-iteration-count: infinite;
+	animation-delay: calc(var(--order) * 200ms);
+}
+
+@keyframes fade-in {
+	0% {
+		/* outline: 0; */
+		visibility: hidden;
+	}
+	100% {
+		/* outline: 1px solid red; */
+		visibility: visible;
+	}
+}
+
+/* revert native styles for editor only */
+#editorjs .codex-editor h1 {
+	font-size: 2rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor h2 {
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor h3 {
+	font-size: 1.17rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor h4 {
+	font-size: 1rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor h5 {
+	font-size: 0.83rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor h6 {
+	font-size: 0.67rem;
+	font-weight: 700;
+}
+#editorjs .codex-editor i {
+	font-style: italic;
+}
+
+#articlePage #editorjs .codex-editor__redactor {
+	padding-bottom: 0 !important;
+}
+
+#editorjs .ce-code__textarea {
+	min-height: unset;
+	overflow: hidden;
+	resize: none;
+}
+
+#articlePage #editorjs .article-code-wrapper {
+	position: relative;
+	background: #f8f7fa;
+	border: 1px solid #f1f1f4;
+	border-radius: 0.25rem;
+}
+
+#articlePage #editorjs .article-code-copy {
+	position: absolute;
+	top: 13px;
+	right: 15px;
+	z-index: 1;
+	padding: 0.375rem 0.625rem;
+	font-size: 0.75rem;
+	font-family: theme("fontFamily.main");
+	color: #6b6b6b;
+	background: #fff;
+	border: none;
+	border-left: 1px solid #f1f1f4;
+	border-bottom: 1px solid #f1f1f4;
+	border-radius: 0 0.25rem 0 0.25rem;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+#articlePage #editorjs .article-code-wrapper:hover .article-code-copy,
+#articlePage #editorjs .article-code-copy:focus-visible {
+	opacity: 1;
+}
+
+#articlePage #editorjs .article-code-copy:hover {
+	color: #242424;
+}
+
+#articlePage #editorjs .article-code-block {
+	font-family: theme("fontFamily.code");
+	font-size: 0.875rem;
+	line-height: 1.6;
+	background: transparent;
+	border: none;
+	border-radius: 0;
+	overflow-x: auto;
+	margin: 0;
+	padding: 1rem;
+}
+
+#articlePage #editorjs .article-code-block code {
+	display: block;
+	font-family: inherit;
+	background: transparent;
+	padding: 0;
+	white-space: pre;
+}
+
+#articlePage #editorjs .article-code-block code.hljs {
+	padding: 0;
+}
+#articlePage #editorjs .tc-table,
+#editorjs .tc-table {
+	border-left: 1px solid var(--color-border);
+}
+#articlePage #editorjs .cdx-quote__caption,
+#editorjs .cdx-quote__caption,
+#articlePage #editorjs .image-tool__caption,
+#editorjs .image-tool__caption {
+	display: none;
+}
+
+#articlePage #editorjs .codex-editor__redactor > div.ce-block:first-of-type {
+	display: none !important;
+}
+
+.markdown a {
+	text-decoration: underline;
+}
+
+/* todo fix quote and <i> tag */
